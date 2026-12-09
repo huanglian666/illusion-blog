@@ -4,8 +4,10 @@
 {{- /* 正文写的 [分治法](/posts/分治法/) 会输出成 /posts/分治法/ 而 404； */ -}}
 {{- /* 经本钩子处理后变成 /<repo>/posts/分治法/。 */ -}}
 {{- /* 外部链接（http 开头）与锚点（# 开头）原样保留。 */ -}}
+{{- /* 文章正文里的跳转链接在新标签页打开，页内锚点保留原位跳转。 */ -}}
 {{- $dest := .Destination -}}
 {{- if and (hasPrefix $dest "/") (not (hasPrefix $dest "//")) -}}
   {{- $dest = partial "_utils/site-url.html" $dest -}}
 {{- end -}}
-<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- $newTab := and (eq .Page.Section "posts") (not (hasPrefix $dest "#")) -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $newTab }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ .Text | safeHTML }}</a>
